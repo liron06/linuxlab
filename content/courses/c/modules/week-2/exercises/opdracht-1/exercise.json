@@ -1,0 +1,16 @@
+{
+  "id": "opdracht-1",
+  "title": "Arrays vergelijken",
+  "description": "Bepaal per index de grootste waarde van twee arrays.",
+  "objectives": [
+    "Arrays via pointers doorgeven aan een functie"
+  ],
+  "type": "c-code",
+  "completion": "self-check",
+  "difficulty": "beginner",
+  "estimatedMinutes": 20,
+  "instructions": "instructions.md",
+  "sources": [
+    "week2-1.c"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "opdracht-2",
+  "title": "Lengte van een zin",
+  "description": "Lees een zin en toon het aantal chars.",
+  "objectives": [
+    "Een volledige regel inlezen",
+    "De lengte van een C-string bepalen"
+  ],
+  "type": "c-code",
+  "completion": "self-check",
+  "difficulty": "beginner",
+  "estimatedMinutes": 30,
+  "instructions": "instructions.md",
+  "sources": [
+    "week2-2.c"
+  ]
+}

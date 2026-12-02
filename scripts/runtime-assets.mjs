@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -40,20 +40,51 @@ await writeFile(join(output, 'THIRD-PARTY-APP.txt'), notices.join('\n\n'))
 const env = loadEnv('production', process.cwd(), 'VITE_')
 const distro = process.argv[2] || env.VITE_LINUX_DISTRO || 'debian'
 if (!Object.hasOwn(images, distro)) throw new Error(`Unknown distro: ${distro}`)
-const file = join(output, `${distro}.erofs`)
-const existing = await digest(file).catch((error) => {
-  if (error.code !== 'ENOENT') throw error
-})
-if (existing !== images[distro]) {
+async function prepareDownload(file, url, checksum) {
+  const existing = await digest(file).catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (existing === checksum) return
   const staged = `${file}.${process.pid}.tmp`
   try {
-    const response = await fetch(`${release}/${distro}.erofs`, { signal: AbortSignal.timeout(180_000) })
-    if (!response.ok || !response.body) throw new Error(`Distro download failed: HTTP ${response.status}`)
+    const response = await fetch(url, { signal: AbortSignal.timeout(180_000) })
+    if (!response.ok || !response.body) throw new Error(`Runtime download failed: HTTP ${response.status}`)
     await pipeline(Readable.fromWeb(response.body), createWriteStream(staged))
-    if (await digest(staged) !== images[distro]) throw new Error('Distro checksum mismatch')
+    if (await digest(staged) !== checksum) throw new Error(`Runtime checksum mismatch: ${file}`)
     await rename(staged, file)
   } finally {
     await rm(staged, { force: true })
   }
 }
+const compiler = 'c127b7bfc0041d02c94045f40be7fb4b3eeb98cede25fad96261b7b90a82f405'
+const app = require('../package.json')
+const wasmer = join('node_modules', '@wasmer', 'sdk')
+const browserSdk = join('public', 'assets', `c-sdk-${app.dependencies['@wasmer/sdk']}`)
+
+async function prepareCompilerSdk() {
+  const browserModules = ['index.js', 'node-compat.js', 'browser-worker.js', 'host-filesystem.js',
+    'node-network-rpc.js', 'capi-worker-bridge.js']
+  await mkdir(join(browserSdk, 'dist'), { recursive: true })
+  await Promise.all(browserModules.map((name) => copyFile(join(wasmer, 'dist', name), join(browserSdk, 'dist', name))))
+
+  const destination = join(browserSdk, 'pkg')
+  const source = join(wasmer, 'pkg')
+  await cp(source, destination, { recursive: true, filter: (file) => !/\.(mjs|ts)$/.test(file) })
+  // Use .js for the generated modules so static hosts serve a JavaScript MIME type.
+  const files = await readdir(source, { recursive: true })
+  await Promise.all(files.filter((file) => /\.(mjs|js)$/.test(file)).map(async (file) => {
+    const code = await readFile(join(source, file), 'utf8')
+    const matches = /(['"])\.\/[^'"]+\.mjs\1/.test(code)
+    if (matches || file.endsWith('.mjs')) {
+      await writeFile(join(destination, file.replace(/\.mjs$/, '.js')), code.replace(/(['"]\.\/[^'"]+)\.mjs(['"])/g, '$1.js$2'))
+    }
+  }))
+}
+
+await Promise.all([
+  prepareDownload(join(output, `${distro}.erofs`), `${release}/${distro}.erofs`, images[distro]),
+  prepareDownload(join(output, 'c-clang.webc'), `https://cdn.wasmer.io/webcimages/${compiler}.webc`, compiler),
+  prepareCompilerSdk(),
+  copyFile('scripts/c-runtime-notices.md', join(output, 'C-RUNTIME-NOTICES.md')),
+])
 console.log(`Unkernel ${pkg.version} and ${distro} are ready in ${output}.`)

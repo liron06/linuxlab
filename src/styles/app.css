@@ -159,6 +159,37 @@ summary::-webkit-details-marker { display: none; }
 .completed-label { display: inline-flex; gap: 5px; align-items: center; color: var(--success); font-size: .8125rem; font-weight: 580; }
 .workspace-split { display: grid; align-items: start; }
 .practical .workspace-split { grid-template-columns: minmax(0, var(--instruction-width)) var(--splitter-width) minmax(0, var(--terminal-width)); }
+.c-workspace { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+.c-workspace h2, .c-workspace h3, .c-help { margin: 0; }
+.c-help { color: var(--muted); font-size: .875rem; }
+.c-help:empty { display: none; }
+.c-file-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.c-workspace textarea, .c-workspace select { min-width: 0; padding: 8px; color: var(--text); background: var(--surface-subtle); border: 1px solid var(--control-border); border-radius: var(--radius-control); }
+.c-workspace textarea { width: 100%; resize: vertical; font: .9rem/1.5 var(--font-mono); }
+.c-source-editor {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.c-source-editor:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.c-source-editor .cm-editor.cm-focused { outline: none; }
+.c-source-editor .cm-scroller { min-height: 16rem; max-height: 28rem; font: .9rem/1.6 var(--font-mono); }
+.c-source-editor .cm-content { padding: 10px 0; caret-color: var(--text); }
+.c-source-editor .cm-line { padding-inline: 10px; }
+.c-source-editor .cm-gutters { background: var(--surface-subtle); color: var(--subtle); border-color: var(--border); }
+.c-source-editor .cm-lineNumbers .cm-gutterElement { padding-inline: 8px; }
+.c-source-editor .cm-activeLine, .c-source-editor .cm-activeLineGutter { background: var(--surface-hover); }
+.c-source-editor .cm-matchingBracket { background: var(--accent-surface); outline: 1px solid var(--accent-text); }
+.c-token-keyword { color: var(--syntax-keyword); }
+.c-token-type { color: var(--syntax-type); }
+.c-token-string { color: var(--syntax-string); }
+.c-token-number { color: var(--syntax-number); }
+.c-token-comment { color: var(--muted); font-style: italic; }
+.c-token-function { color: var(--syntax-function); }
+.c-input textarea { margin-block: 0 6px; }
+.c-output pre { overflow: auto; max-height: 16rem; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-subtle); border-radius: var(--radius-control); font: .875rem/1.5 var(--font-mono); }
 .workspace.theory .workspace-split { max-width: 850px; }
 .instructions { min-width: 0; padding: clamp(16px, 2vw, 25px); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
 .exercise-objectives { margin-bottom: 20px; padding: 0 0 15px; border-bottom: 1px solid var(--border); }

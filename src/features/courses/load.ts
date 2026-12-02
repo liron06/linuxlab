@@ -25,7 +25,9 @@ export function loadCourses(files: Record<string, string>) {
   const asset = (directory: string, name: string | undefined, extension: string) => {
     if (!name) return undefined
     if (!name.endsWith(extension)) throw new Error(`${directory}/${name}: expected ${extension}`)
-    return read(`${directory}/${name}`)
+    const source = read(`${directory}/${name}`)
+    // Bash in the browser guest requires Unix line endings, including on Windows checkouts.
+    return extension === '.sh' ? source.replaceAll('\r\n', '\n') : source
   }
   return Object.keys(files).filter((path) => /^[^/]+\/course\.json$/.test(path)).sort().map((path): Course => {
     const directory = path.slice(0, -'/course.json'.length)
@@ -49,6 +51,9 @@ export function loadCourses(files: Record<string, string>) {
               markdown: asset(root, exercise.instructions, '.md') ?? '',
               explanationMarkdown: asset(root, exercise.explanation, '.md'),
               solutionMarkdown: asset(root, exercise.solution, '.md'),
+              ...(exercise.type === 'c-code' && {
+                starterFiles: Object.fromEntries(exercise.sources.map((name) => [name, read(`${root}/${name}`)])),
+              }),
               ...(exercise.type === 'practical' && {
                 setupScript: asset(root, exercise.setup, '.sh'),
                 validationScript: asset(root, exercise.validation, '.sh'),

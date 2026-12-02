@@ -1,0 +1,19 @@
+{
+  "id": "opdracht-3",
+  "title": "Condities en meerdere bestanden",
+  "description": "Kies een actie op basis van een ingevoerd geheel getal.",
+  "objectives": [
+    "Condities gebruiken",
+    "Meerdere bronbestanden samen compileren"
+  ],
+  "type": "c-code",
+  "completion": "self-check",
+  "difficulty": "beginner",
+  "estimatedMinutes": 30,
+  "instructions": "instructions.md",
+  "sources": [
+    "week1-3.c",
+    "week1-2.c",
+    "week1-2.h"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "week-1",
+  "title": "Week 1 · Installatie, condities en pointers",
+  "description": "Compileer je eerste programma en oefen met lussen, condities en pointers.",
+  "exercises": [
+    "opdracht-1",
+    "opdracht-2",
+    "opdracht-3",
+    "opdracht-4"
+  ]
+}

@@ -2,6 +2,8 @@
 
 LinuxLab is an open-source, account-free Linux learning app. It runs an ARM64 Debian 13 environment in a browser Web Worker using Unkernel. The initial Dutch course contains five modules, 13 hands-on exercises, and five reading or theory exercises. The playground has its own disk and supports up to four shell sessions. Nginx serves static files in production.
 
+The Dutch C course contains seven browser-based exercises. The first run downloads a separately served, pinned Clang package of about 111 MB, prepared by `npm run assets`. Compilation and execution use separate network-disabled Wasmer sandboxes in a dedicated Web Worker. The C runner uses the application's base path and does not use `VITE_WISP_URL` or the Linux guest disks. Learners can download their source files and mark finished work after a successful run. See `runtime/C-RUNTIME-NOTICES.md` for toolchain provenance.
+
 ## Run locally
 
 Use Node.js 24 or newer and install the dependencies and the matching Debian image.

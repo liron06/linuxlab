@@ -1,0 +1,15 @@
+{
+  "id": "c",
+  "title": "C",
+  "description": "Schrijf, compileer en test C-programma’s bij de eerste twee weektaken.",
+  "difficulty": "beginner",
+  "language": "nl",
+  "objectives": [
+    "C-programma’s schrijven en testen",
+    "Werken met pointers, arrays, strings en structuren"
+  ],
+  "modules": [
+    "week-1",
+    "week-2"
+  ]
+}

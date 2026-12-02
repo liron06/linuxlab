@@ -1,0 +1,10 @@
+{
+  "id": "week-2",
+  "title": "Week 2 · Arrays, strings en structuren",
+  "description": "Verwerk reeksen getallen, tekst en gegevens van studenten.",
+  "exercises": [
+    "opdracht-1",
+    "opdracht-2",
+    "opdracht-3"
+  ]
+}

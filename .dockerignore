@@ -5,6 +5,7 @@
 node_modules
 dist
 public/runtime
+public/assets/c-sdk-*
 test-results
 playwright-report
 *.tsbuildinfo

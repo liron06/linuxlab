@@ -13,6 +13,7 @@ describe('course catalog and navigation', () => {
     expect(course.language).toBe('nl')
     expect(listExercises(course).filter((exercise) => exercise.type === 'practical' && exercise.validationScript)).toHaveLength(13)
     expect(first?.markdown).toContain('### Opdracht')
+    expect(first?.validationScript).toContain('set -euo pipefail\n')
   })
 
   it('finds neighbors and resumes unfinished work', () => {

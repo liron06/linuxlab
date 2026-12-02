@@ -4,12 +4,13 @@ import { loadCourses } from './load'
 import type { Course, Exercise } from './schema'
 
 const prefix = '../../../content/courses/'
-const bundled = import.meta.glob<string>('../../../content/courses/**/*.{json,md,sh}', {
+const bundled = import.meta.glob<string>('../../../content/courses/**/*.{json,md,sh,c,h}', {
   eager: true, query: '?raw', import: 'default',
 })
 const catalog = loadCourses(Object.fromEntries(Object.entries(bundled).map(([path, source]) => [path.slice(prefix.length), source])))
 
 export const courses = catalog.filter((course) => !config.enabledCourses.length || config.enabledCourses.includes(course.id))
+  .sort((a, b) => Number(a.id === 'c') - Number(b.id === 'c'))
 export const coursePath = (course: Course) => `/cursussen/${course.id}`
 export const exercisePath = (exercise: Exercise) => `/oefeningen/${exercise.key}`
 export const listExercises = (course: Course) => course.modules.flatMap((module) => module.exercises)
@@ -30,4 +31,4 @@ export function nextExercise(course: Course, completed: Record<string, string>, 
 }
 
 export const difficultyLabels = { beginner: 'Beginner', intermediate: 'Gevorderd', advanced: 'Expert' }
-export const typeLabels = { practical: 'Praktijk', reading: 'Lezen', choice: 'Meerkeuze', open: 'Open vraag' }
+export const typeLabels = { practical: 'Praktijk', reading: 'Lezen', choice: 'Meerkeuze', open: 'Open vraag', 'c-code': 'C-praktijk' }

@@ -30,6 +30,12 @@ export const exerciseSchema = z.discriminatedUnion('type', [
     feedback: text,
   }),
   base.extend({ type: z.literal('reading'), completion: z.literal('acknowledgement') }),
+  base.extend({
+    type: z.literal('c-code'), completion: z.literal('self-check'),
+    sources: z.array(z.string().regex(/^[a-z0-9][a-z0-9-]*\.[ch]$/)).min(1).max(8)
+      .refine((names) => names.some((name) => name.endsWith('.c')) && new Set(names).size === names.length,
+        'Use unique filenames with at least one C source'),
+  }),
 ]).superRefine((exercise, context) => {
   if (exercise.type !== 'choice') return
   const ids = new Set(exercise.options.map((option) => option.id))
@@ -53,6 +59,7 @@ export type Exercise = ExerciseDefinition & {
   validationScript?: string
   explanationMarkdown?: string
   solutionMarkdown?: string
+  starterFiles?: Record<string, string>
 }
 export type CourseModule = Omit<z.infer<typeof moduleSchema>, 'exercises'> & { exercises: Exercise[] }
 export type Course = Omit<z.infer<typeof courseSchema>, 'modules'> & { modules: CourseModule[] }

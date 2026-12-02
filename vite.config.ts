@@ -18,7 +18,7 @@ function validateCatalog(): Plugin {
     buildStart() {
       const root = 'content/courses'
       const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
-        .filter((file) => /\.(json|md|sh)$/.test(file))
+        .filter((file) => /\.(json|md|sh|c|h)$/.test(file))
         .map((file) => [file.replaceAll('\\', '/'), readFileSync(join(root, file), 'utf8')])
       loadCourses(Object.fromEntries(files))
     },

@@ -11,6 +11,7 @@ export const config = {
   base: env.BASE_URL,
   version: pkg.version,
   unkernelVersion: pkg.dependencies.unkernel,
+  cSdkVersion: pkg.dependencies['@wasmer/sdk'],
   runtime: {
     distro,
     distroLabel: distro === 'debian' ? 'Debian 13' : 'Alpine Linux',

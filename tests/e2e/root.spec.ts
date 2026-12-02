@@ -17,6 +17,45 @@ const labs = [
   ['applicaties-installeren/pakket-bestanden', 'dpkg -L bash > pakket.txt; command -v bash > executable.txt', 'De pakketlijst en de executable kloppen.'],
 ] as const
 
+test('C exercises use the real browser toolchain, input, and multiple source files', async ({ page }) => {
+  await page.goto('cursussen')
+  await page.getByRole('link', { name: 'C', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'C', exact: true })).toBeVisible()
+  const exercises = page.getByRole('link', { name: /^Openen:/ })
+  await expect(exercises).toHaveCount(7)
+  await page.getByRole('link', { name: 'Openen: Condities en meerdere bestanden' }).click()
+  await page.getByLabel('Broncode voor week1-3.c').fill(
+    '#include <stdio.h>\n#include "week1-2.h"\nint main(void) { int n; if (scanf("%d", &n) == 1) printf("%d\\n", dubbel(n)); }',
+  )
+  await page.getByLabel('Bestand', { exact: true }).selectOption('week1-2.c')
+  await page.getByLabel('Broncode voor week1-2.c').fill('#include "week1-2.h"\nint dubbel(int n) { return 2 * n; }')
+  await page.getByLabel('Bestand', { exact: true }).selectOption('week1-2.h')
+  await page.getByLabel('Broncode voor week1-2.h').fill('int dubbel(int n);')
+  const editor = page.getByRole('region', { name: 'C-editor' })
+  const testInput = editor.getByRole('textbox', { name: 'Testinvoer' })
+  await expect(testInput).toBeHidden()
+  await editor.getByText('Programma-invoer', { exact: true }).click()
+  await testInput.fill('21')
+  await page.getByRole('button', { name: 'Uitvoeren' }).click()
+  await expect(page.getByLabel('Programma-uitvoer')).toHaveText('42', { timeout: 90_000 })
+  await page.getByRole('button', { name: 'Markeer als afgerond' }).click()
+  await page.getByLabel('Bestand', { exact: true }).selectOption('week1-3.c')
+  await page.getByLabel('Broncode voor week1-3.c').fill('int main(void) {')
+  await page.getByRole('button', { name: 'Uitvoeren' }).click()
+  await expect(page.getByLabel('Compilatie- en programmameldingen')).toContainText('error:')
+  await page.getByLabel('Broncode voor week1-3.c').fill('int main(void) { for (;;) {} }')
+  await page.getByRole('button', { name: 'Uitvoeren' }).click()
+  await expect(page.getByText('Programma gestopt na 5 seconden.', { exact: true })).toBeVisible()
+  await page.reload()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.getByText('Voltooid', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.goto('oefeningen/c/week-2/opdracht-1')
+  const instructions = page.getByRole('region', { name: 'Instructies' })
+  await expect(instructions.getByRole('listitem').filter({ hasText: 'Verwachte uitkomst' })).toContainText('{4.1, 3.3, 0.5, 10.3}')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
 test('overview, course navigation, theory, settings, and mobile layout', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('./')
@@ -68,7 +107,7 @@ test('overview, course navigation, theory, settings, and mobile layout', async (
 
 test('all available practical labs use real Debian, preserve state, and support exercise reset', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Starten' }).click()
+  await page.getByRole('row', { name: /Linux Fundamentals/ }).getByRole('link', { name: 'Starten' }).click()
   await expect(page).toHaveURL(new RegExp(firstExercise + '$'))
   const firstHint = page.getByText('Met mkdir maak je een map.')
   await page.getByText('Toon hint', { exact: true }).click()

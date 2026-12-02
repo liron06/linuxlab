@@ -1,0 +1,16 @@
+{
+  "id": "opdracht-4",
+  "title": "Pointers",
+  "description": "Bereken de omtrek van een cirkel via een pointer.",
+  "objectives": [
+    "Een resultaat schrijven via een pointer"
+  ],
+  "type": "c-code",
+  "completion": "self-check",
+  "difficulty": "beginner",
+  "estimatedMinutes": 30,
+  "instructions": "instructions.md",
+  "sources": [
+    "week1-4.c"
+  ]
+}

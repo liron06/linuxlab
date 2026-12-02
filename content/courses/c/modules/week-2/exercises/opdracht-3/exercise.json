@@ -1,0 +1,17 @@
+{
+  "id": "opdracht-3",
+  "title": "Studenten en opleidingen",
+  "description": "Verwerk drie studenten met geneste structuren.",
+  "objectives": [
+    "Een array van structs vullen",
+    "Een struct in een andere struct gebruiken"
+  ],
+  "type": "c-code",
+  "completion": "self-check",
+  "difficulty": "beginner",
+  "estimatedMinutes": 30,
+  "instructions": "instructions.md",
+  "sources": [
+    "week2-3.c"
+  ]
+}

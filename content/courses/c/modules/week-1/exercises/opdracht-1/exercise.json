@@ -1,0 +1,16 @@
+{
+  "id": "opdracht-1",
+  "title": "Hello world",
+  "description": "Schrijf en voer je eerste C-programma uit.",
+  "objectives": [
+    "Een C-programma compileren en uitvoeren"
+  ],
+  "type": "c-code",
+  "completion": "self-check",
+  "difficulty": "beginner",
+  "estimatedMinutes": 20,
+  "instructions": "instructions.md",
+  "sources": [
+    "week1-1.c"
+  ]
+}

@@ -1,5 +1,5 @@
 import { Check, ChevronDown, CircleCheck } from 'lucide-react'
-import { useEffect, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Confirm } from '../../components/Confirm'
 import { Markdown } from '../../components/Markdown'
@@ -12,6 +12,7 @@ import { TerminalPanel } from '../terminal/TerminalPanel'
 import { ExerciseEngine, type ExerciseState } from './engine'
 
 const engine = new ExerciseEngine(environments.course)
+const CWorkspace = lazy(() => import('../c-code/CWorkspace').then(({ CWorkspace }) => ({ default: CWorkspace })))
 
 type Report = { success: boolean; message: string }
 
@@ -100,6 +101,8 @@ function Workspace({ course, exercise }: { course: Course; exercise: Exercise })
   const [capture, setCapture] = useState('')
   const { previous, next, position, total } = adjacentExercises(course, exercise)
   const practical = exercise.type === 'practical'
+  const coding = exercise.type === 'c-code'
+  const split = practical || coding
   const unavailable = engine.unavailable(exercise)
   const completed = Boolean(progress.completed[exercise.key])
 
@@ -170,7 +173,7 @@ function Workspace({ course, exercise }: { course: Course; exercise: Exercise })
       if (updateProgress((current) => captureEvidence(current, exercise.key, text))) setCapture('Terminaluitvoer vastgelegd.')
     }} /> : undefined
 
-  return <div className={`workspace ${practical ? 'practical' : 'theory'}`}>
+  return <div className={`workspace ${split ? 'practical' : 'theory'}`}>
     <header className="workspace-header">
       <div className="workspace-meta">
         <span>Opdracht {position} van {total}</span><span aria-hidden="true">·</span><span>{typeLabels[exercise.type]}</span>
@@ -182,7 +185,7 @@ function Workspace({ course, exercise }: { course: Course; exercise: Exercise })
       </div>
       <p className="exercise-description">{exercise.description}</p>
     </header>
-    <div className="workspace-split" style={practical ? { '--instruction-width': `${width}fr`, '--terminal-width': `${100 - width}fr` } as CSSProperties : undefined}>
+    <div className="workspace-split" style={split ? { '--instruction-width': `${width}fr`, '--terminal-width': `${100 - width}fr` } as CSSProperties : undefined}>
       <section className="instructions" aria-label="Instructies">
         <div className="exercise-objectives"><h2>Leerdoelen</h2><ul>{exercise.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></div>
         <Markdown source={exercise.markdown} />
@@ -198,9 +201,16 @@ function Workspace({ course, exercise }: { course: Course; exercise: Exercise })
           </div>
           {report && <Feedback report={report} />}
           {capture && <p className="capture-status" role="status">{capture}</p>}
-        </div> : <TheoryTask exercise={exercise} />}
+        </div> : !coding && <TheoryTask exercise={exercise} />}
       </section>
       {terminal && <><Splitter width={width} onChange={setWidth} />{terminal}</>}
+      {coding && exercise.starterFiles && <><Splitter width={width} onChange={setWidth} />
+        <Suspense fallback={<p role="status">C-editor laden…</p>}>
+          <CWorkspace starterFiles={exercise.starterFiles} completed={completed} onComplete={() => {
+            updateProgress((current) => ({ ...current, completed: { ...current.completed, [exercise.key]: new Date().toISOString() } }))
+          }} />
+        </Suspense>
+      </>}
     </div>
     <nav className="exercise-pagination" aria-label="Opdrachtnavigatie">
       {previous ? <Link className="button quiet" to={exercisePath(previous)}>Vorige opdracht</Link> : <span />}

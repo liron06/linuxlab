@@ -30,6 +30,11 @@
   --success-surface: #edf6ef;
   --danger: #942b23;
   --danger-surface: #fff1ee;
+  --syntax-keyword: #6f2ba2;
+  --syntax-type: #075c7a;
+  --syntax-string: #986021;
+  --syntax-number: #166442;
+  --syntax-function: #2758a5;
 
   --sidebar-width: 258px;
   --topbar-height: 72px;
@@ -65,6 +70,11 @@
   --success-surface: #202f25;
   --danger: #ffafa5;
   --danger-surface: #3a2522;
+  --syntax-keyword: #ddb4fa;
+  --syntax-type: #92d9ed;
+  --syntax-string: #f0bf88;
+  --syntax-number: #a4d8ac;
+  --syntax-function: #a9c5ff;
 }
 
 .terminal-panel {

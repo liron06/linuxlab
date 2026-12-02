@@ -1,0 +1,16 @@
+{
+  "id": "opdracht-2",
+  "title": "Scope en lussen",
+  "description": "Onderzoek waarom een geneste lus te vroeg stopt.",
+  "objectives": [
+    "De scope van lustellers herkennen"
+  ],
+  "type": "c-code",
+  "completion": "self-check",
+  "difficulty": "beginner",
+  "estimatedMinutes": 30,
+  "instructions": "instructions.md",
+  "sources": [
+    "week1-2.c"
+  ]
+}

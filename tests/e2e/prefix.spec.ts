@@ -1,6 +1,22 @@
 import { expect, test } from '@playwright/test'
 import { boot, check, command, firstExercise } from './terminal'
 
+test('C compiler and worker load under the deployment prefix', async ({ page }) => {
+  await page.goto('oefeningen/c/week-1/opdracht-1')
+  const source = page.getByRole('textbox', { name: 'Broncode voor week1-1.c' })
+  await source.fill('#include <stdio.h>\nint main(void) { puts("Hello world"); }')
+  const stringToken = source.locator('.c-token-string').filter({ hasText: '"Hello world"' })
+  await expect(stringToken).toBeVisible()
+  const lightColor = await stringToken.evaluate((element) => getComputedStyle(element).color)
+  await page.getByRole('button', { name: 'Gebruik donker thema' }).click()
+  await expect(stringToken).not.toHaveCSS('color', lightColor)
+  await expect(page.locator('.cm-lineNumbers')).toContainText('2')
+  await source.press('Tab')
+  await expect(page.getByLabel('Open een bestand in week1-1.c')).toBeFocused()
+  await page.getByRole('button', { name: 'Uitvoeren' }).click()
+  await expect(page.getByLabel('Programma-uitvoer')).toHaveText('Hello world', { timeout: 90_000 })
+})
+
 test('production assets, direct routes, refresh, and real runtime under /linuxlab/', async ({ page, request, baseURL }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Overzicht', level: 1 })).toBeVisible()
@@ -8,7 +24,7 @@ test('production assets, direct routes, refresh, and real runtime under /linuxla
   expect(page.url()).toBe(new URL('cursussen', baseURL).href)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Cursussen', level: 1 })).toBeVisible()
-  await page.getByRole('link', { name: 'Starten' }).click()
+  await page.getByRole('row', { name: /Linux Fundamentals/ }).getByRole('link', { name: 'Starten' }).click()
   expect(page.url()).toBe(new URL(firstExercise, baseURL).href)
   const root = new URL('./', baseURL)
   const image = new URL('runtime/debian.erofs', root).href
